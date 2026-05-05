@@ -1,10 +1,32 @@
+import type { ChangeEvent, FormEvent } from 'react'
 import { useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, ClipboardList, Loader2, Plus, Trash2 } from 'lucide-react'
 import './App.css'
 
+type Priority = 'Low' | 'Normal' | 'High'
+
+type Task = {
+  id: number
+  title: string
+  notes: string
+  priority: Priority
+  completed: boolean
+  created_at: string
+}
+
+type TaskForm = {
+  title: string
+  notes: string
+  priority: Priority
+}
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : 'Something went wrong.'
+}
+
 function App() {
-  const [tasks, setTasks] = useState([])
-  const [form, setForm] = useState({
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [form, setForm] = useState<TaskForm>({
     title: '',
     notes: '',
     priority: 'Normal',
@@ -22,6 +44,7 @@ function App() {
   useEffect(() => {
     async function loadTasks() {
       try {
+        // API fetching: request the saved task list from the Express server.
         const response = await fetch('/api/tasks')
 
         if (!response.ok) {
@@ -30,7 +53,7 @@ function App() {
 
         setTasks(await response.json())
       } catch (loadError) {
-        setError(loadError.message)
+        setError(getErrorMessage(loadError))
       } finally {
         setIsLoading(false)
       }
@@ -39,17 +62,21 @@ function App() {
     loadTasks()
   }, [])
 
-  function updateForm(event) {
+  function updateForm(
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
+  ) {
+    // Keeps React state synced with the form fields.
     const { name, value } = event.target
     setForm((currentForm) => ({ ...currentForm, [name]: value }))
   }
 
-  async function addTask(event) {
+  async function addTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
     setIsSaving(true)
 
     try {
+      // Form mutation: send the new task to the API so it can be saved in SQLite.
       const response = await fetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -65,16 +92,17 @@ function App() {
       setTasks((currentTasks) => [createdTask, ...currentTasks])
       setForm({ title: '', notes: '', priority: 'Normal' })
     } catch (saveError) {
-      setError(saveError.message)
+      setError(getErrorMessage(saveError))
     } finally {
       setIsSaving(false)
     }
   }
 
-  async function toggleTask(task) {
+  async function toggleTask(task: Task) {
     setError('')
     const nextCompleted = !task.completed
 
+    // Update the UI first so the completion action feels instant.
     setTasks((currentTasks) =>
       currentTasks.map((currentTask) =>
         currentTask.id === task.id
@@ -84,6 +112,7 @@ function App() {
     )
 
     try {
+      // Complete mutation: update the selected task's completed value.
       const response = await fetch(`/api/tasks/${task.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -94,7 +123,7 @@ function App() {
         throw new Error('Unable to update task.')
       }
     } catch (updateError) {
-      setError(updateError.message)
+      setError(getErrorMessage(updateError))
       setTasks((currentTasks) =>
         currentTasks.map((currentTask) =>
           currentTask.id === task.id ? task : currentTask,
@@ -103,10 +132,11 @@ function App() {
     }
   }
 
-  async function deleteTask(taskId) {
+  async function deleteTask(taskId: number) {
     setError('')
 
     try {
+      // Delete mutation: remove the selected task from SQLite.
       const response = await fetch(`/api/tasks/${taskId}`, {
         method: 'DELETE',
       })
@@ -119,7 +149,7 @@ function App() {
         currentTasks.filter((task) => task.id !== taskId),
       )
     } catch (deleteError) {
-      setError(deleteError.message)
+      setError(getErrorMessage(deleteError))
     }
   }
 
@@ -185,7 +215,7 @@ function App() {
               name="notes"
               onChange={updateForm}
               placeholder="Add context or due date"
-              rows="4"
+              rows={4}
               value={form.notes}
             />
           </div>

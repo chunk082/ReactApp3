@@ -1,16 +1,106 @@
-# React + Vite
+# ReactApp3 Task Logger
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React + TypeScript task logger built for Assignment 3. The app uses a local
+Express API with SQLite instead of Firebase, and the interface is styled with
+modern Bootstrap.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- View tasks fetched from a SQLite database
+- Add a new task with a React form
+- Mark a task as complete or incomplete
+- Delete a task
+- Track total, open, and completed task counts
+- Bootstrap-based responsive dashboard design
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React
+- TypeScript
+- Vite
+- Bootstrap
+- Express
+- SQLite
 
-## Expanding the ESLint configuration
+## Project Structure
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```text
+ReactApp3/
+├── server/
+│   └── index.ts        # Express API and SQLite database setup
+├── src/
+│   ├── App.tsx         # React task dashboard and form logic
+│   ├── App.css         # App-specific styling
+│   ├── main.tsx        # React entry point
+│   └── index.css       # Global styles
+├── tsconfig.json
+├── package.json
+└── vite.config.js
+```
+
+## API Routes
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/tasks` | Fetch all tasks from SQLite |
+| `POST` | `/api/tasks` | Add a new task |
+| `PATCH` | `/api/tasks/:id` | Mark a task complete or incomplete |
+| `DELETE` | `/api/tasks/:id` | Delete a task |
+
+## Getting Started
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the React frontend and Express API together:
+
+```bash
+npm run dev
+```
+
+Open the app:
+
+```text
+http://localhost:5174/
+```
+
+The API can be checked at:
+
+```text
+http://localhost:5174/api/tasks
+```
+
+## Available Scripts
+
+```bash
+npm run dev
+```
+
+Runs the Vite React app and the Express SQLite API at the same time.
+
+```bash
+npm run typecheck
+```
+
+Runs TypeScript checking.
+
+```bash
+npm run lint
+```
+
+Runs ESLint.
+
+```bash
+npm run build
+```
+
+Runs TypeScript checking and creates a production build.
+
+## Notes
+
+The SQLite database file is created automatically at `server/tasks.sqlite` when
+the server starts. It is ignored by Git so the repository stores the code, not
+local database data.
